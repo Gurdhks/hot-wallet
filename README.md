@@ -11,7 +11,7 @@ Posts Coinhako's hot wallet balances to Slack once a day.
 
 ## Assets tracked
 
-BTC, ETH, SOL, LTC, XRP, XLM, USDT (ERC-20), USDC (ERC-20), USDS, BCH, DOGE
+BTC, ETH, SOL, LTC, XRP, XLM, USDT (ERC-20), USDC (ERC-20), USDT (Solana), BCH, DOGE
 
 ## Files
 
@@ -31,6 +31,7 @@ BTC, ETH, SOL, LTC, XRP, XLM, USDT (ERC-20), USDC (ERC-20), USDS, BCH, DOGE
 - **Change an address:** edit the `ADDR` block near the bottom of `wallet_report.py`.
 - **Remove an asset:** remove it from `ADDR`, its `safe_run(...)` line in `main()`, and the `order` list. Missing any one of these crashes the run.
 - **Add an ERC-20 token:** add its contract and decimals to `ERC20`, then add its symbol to `order`.
+- **Add a Solana token:** add its mint to `SPL`, then add its symbol to `order`. The balance is read from the SOL address.
 
 ## If something looks wrong
 

@@ -131,6 +131,22 @@ def get_sol_balance(address: str) -> float:
     out = sol_rpc_call(payload)
     return out["result"]["value"] / 1e9
 
+def get_spl_balance(owner: str, mint: str) -> float:
+    """
+    Sums every token account the owner holds for this mint. Returns 0 if the
+    owner has none.
+    """
+    payload = {
+        "jsonrpc": "2.0", "id": 1, "method": "getTokenAccountsByOwner",
+        "params": [owner, {"mint": mint}, {"encoding": "jsonParsed"}],
+    }
+    out = sol_rpc_call(payload)
+    total = 0.0
+    for acct in out["result"]["value"]:
+        amt = acct["account"]["data"]["parsed"]["info"]["tokenAmount"]
+        total += int(amt["amount"]) / (10 ** amt["decimals"])
+    return total
+
 # ── LTC (multi-source fallback) ───────────────────────────────────────────────
 
 def get_ltc_balance(address: str) -> float:
@@ -342,7 +358,11 @@ ADDR = {
 ERC20 = {
     "USDT(ERC)": {"contract": "0xdAC17F958D2ee523a2206206994597C13D831ec7", "decimals": 6},
     "USDC(ERC)": {"contract": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "decimals": 6},
-    "USDS":      {"contract": "0xdC035D45d973E3EC169d2276DDab16f1e407384F", "decimals": 18},
+}
+
+# Solana tokens, held at the SOL address
+SPL = {
+    "USDT(SOL)": {"mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"},
 }
 
 # ── Main ─────────────────────────────────────────────────────────────────────
@@ -370,7 +390,10 @@ def main():
     for sym, meta in ERC20.items():
         safe_run(sym, lambda m=meta: get_erc20_balance(ADDR["ETH"], m["contract"], m["decimals"]))
 
-    order = ["BTC", "ETH", "SOL", "LTC", "XRP", "XLM", "USDT(ERC)", "USDC(ERC)", "USDS", "BCH", "DOGE"]
+    for sym, meta in SPL.items():
+        safe_run(sym, lambda m=meta: get_spl_balance(ADDR["SOL"], m["mint"]))
+
+    order = ["BTC", "ETH", "SOL", "LTC", "XRP", "XLM", "USDT(ERC)", "USDC(ERC)", "USDT(SOL)", "BCH", "DOGE"]
     lines = [
         f"{t:<12} {'ERROR':>15}"        if results[t] is None else
         f"{t:<12} {results[t]:>15,.4f}"
